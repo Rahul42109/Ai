@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R AI - Your Anime Companion</title>
+    <style>
+        body {
+            margin: 0;
+            background: #1a1a2e;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #anime-container {
+            width: 100%;
+            height: 60%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Yahan aap apni cute anime girl ki image link dal sakte hain */
+        #anime-character {
+            height: 90%;
+            transition: transform 0.3s ease;
+        }
+
+        .chat-box {
+            width: 90%;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .status {
+            font-size: 0.8rem;
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        #mic-btn {
+            background: #ff4d94;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 77, 148, 0.4);
+        }
+
+        .speaking {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="anime-container">
+        <img id="anime-character" src="https://i.imgur.com/8N69fS7.png" alt="R AI Character">
+    </div>
+
+    <div class="chat-box">
+        <div class="status" id="status">Ready to talk!</div>
+        <div id="user-text" style="margin-bottom: 10px; font-style: italic;">...</div>
+        <div id="ai-response" style="font-weight: bold; color: #ff4d94;">R AI is listening</div>
+        <br>
+        <button id="mic-btn">Tap to Talk</button>
+    </div>
+
+    <script>
+        const micBtn = document.getElementById('mic-btn');
+        const statusText = document.getElementById('status');
+        const userTextDisplay = document.getElementById('user-text');
+        const aiResponseDisplay = document.getElementById('ai-response');
+        const animeChar = document.getElementById('anime-character');
+
+        // Voice Recognition Setup
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'hi-IN'; // Hindi input support
+
+        micBtn.onclick = () => {
+            recognition.start();
+            statusText.innerText = "Listening...";
+            micBtn.classList.add('speaking');
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            userTextDisplay.innerText = "You: " + transcript;
+            processResponse(transcript.toLowerCase());
+            micBtn.classList.remove('speaking');
+        };
+
+        function processResponse(input) {
+            let reply = "";
+            
+            // Basic Logic (Yahan aap API connect kar sakte hain)
+            if(input.includes("hello") || input.includes("namaste")) {
+                reply = "Hello! Main R AI hoon. Aapki cute assistant. Aaj hum kya baatein karenge?";
+                changeReaction('happy');
+            } else if(input.includes("kaise ho")) {
+                reply = "Main bahut acchi hoon! Aapka voice sunkar aur bhi khush ho gayi.";
+                changeReaction('happy');
+            } else if(input.includes("bye")) {
+                reply = "Alvida! Jaldi wapas aana, main intezar karungi.";
+                changeReaction('sad');
+            } else {
+                reply = "Hmm, main samajh rahi hoon. Par kya aap ise aur acche se samjha sakte hain?";
+                changeReaction('thinking');
+            }
+
+            speak(reply);
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'hi-IN'; // Female voice style in Hindi
+            utterance.pitch = 1.2; // Cute high pitch
+            utterance.rate = 1.0;
+            
+            aiResponseDisplay.innerText = "R AI: " + text;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function changeReaction(mood) {
+            // Realistic feel dene ke liye image thodi shake hogi
+            animeChar.style.transform = "scale(1.1)";
+            setTimeout(() => {
+                animeChar.style.transform = "scale(1)";
+            }, 300);
+        }
+    </script>
+</body>
+</html>
